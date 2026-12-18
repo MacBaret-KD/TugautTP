@@ -1,23 +1,21 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import { vi } from "vitest";
 import Contact from "./Contact";
 
-const mockHandleSubmit = jest.fn();
+const { mockHandleSubmit } = vi.hoisted(() => ({
+  mockHandleSubmit: vi.fn(),
+}));
 
-jest.mock("@formspree/react", () => ({
+vi.mock("@formspree/react", () => ({
   useForm: () => [
     { succeeded: false, submitting: false, errors: [] },
     mockHandleSubmit,
   ],
 }));
 
-// virtual: Jest 27 can't resolve the "exports" field of react-router-dom v7
-jest.mock(
-  "react-router-dom",
-  () => ({
-    useNavigate: () => jest.fn(),
-  }),
-  { virtual: true }
-);
+vi.mock("react-router-dom", () => ({
+  useNavigate: () => vi.fn(),
+}));
 
 const fillForm = ({ siteAddress = "", postalCode = "60700", city = "" } = {}) => {
   fireEvent.change(screen.getByLabelText(/^nom/i), {
